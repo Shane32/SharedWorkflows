@@ -243,10 +243,17 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      - name: List coverage report files
+        id: coverage_files
+        shell: bash
+        run: |
+          reports=$(find TestResults -type f | sort | paste -sd ';' -)
+          printf 'reports=%s\n' "$reports" >> "$GITHUB_OUTPUT"
+
       - name: Convert coverage report to Clover, HtmlSummary & Html format
         uses: danielpalme/ReportGenerator-GitHub-Action@5.5.10
         with:
-          reports: 'TestResults/**/*'
+          reports: ${{ steps.coverage_files.outputs.reports }}
           targetdir: coveragereport
           reporttypes: 'Clover;HtmlSummary;Html'
           tag: 'test_${{ github.run_number }}'
